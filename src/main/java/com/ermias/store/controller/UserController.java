@@ -2,25 +2,26 @@ package com.ermias.store.controller;
 
 import com.ermias.store.dtos.UserDto;
 import com.ermias.store.entities.User;
+import com.ermias.store.mappers.UserMapper;
 import com.ermias.store.repositories.UserRepository;
 import lombok.AllArgsConstructor;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @AllArgsConstructor
 @RestController
 @RequestMapping("/api/users")
 public class UserController {
-    private UserRepository userRepository;
+    private final UserRepository userRepository;
+    private final UserMapper userMapper;
+
     @GetMapping
-    public Iterable<UserDto> GetAllUsers() {
-        return userRepository.findAll()
+    public Iterable<UserDto> GetAllUsers( @RequestParam String sort ) {
+        return userRepository.findAll(Sort.by(sort))
                 .stream()
-                .map(user -> new UserDto(user.getId(), user.getName(), user.getEmail()))
+                .map(userMapper::toDto)
                 .toList();
 
     }
@@ -31,8 +32,7 @@ public class UserController {
         if(user == null){
             return ResponseEntity.notFound().build();
         }
-        var userDto = new UserDto(user.getId(), user.getName(), user.getEmail());
-            return ResponseEntity.ok(userDto);
+        return ResponseEntity.ok(userMapper.toDto(user));
 
     }
 }
